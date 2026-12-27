@@ -103,7 +103,7 @@
   .tab .tname{overflow:hidden;text-overflow:ellipsis}
   .tab .close{border:0;background:transparent;color:#93a0c4;cursor:pointer;border-radius:7px;width:21px;height:21px;line-height:1;font-size:14px;flex:none}
   .tab .close:hover{background:rgba(244,63,94,.28);color:#fff}
-  #toolbar{min-height:58px;display:flex;align-items:center;gap:8px;padding:10px 13px;flex-wrap:wrap;
+  #toolbar{position:relative;z-index:26;min-height:58px;display:flex;align-items:center;gap:8px;padding:10px 13px;flex-wrap:wrap;
     background:rgba(13,17,30,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
   #toolbar button{background:rgba(255,255,255,.055);color:var(--text);border:1px solid var(--line);
     border-radius:11px;padding:8px 12px;cursor:pointer;font-size:14px;font-weight:600}
@@ -207,6 +207,8 @@
   .account.drag-over,.tab.drag-over{outline:2px dashed #3b82f6;outline-offset:-2px}
   .account[draggable="true"],.section[draggable="true"],.tab[draggable="true"]{cursor:grab}
   .dragging{opacity:.45}
+  /* Webview paints above HTML overlays: hide page while menu/modal open */
+  body.overlay-open webview.view{visibility:hidden!important}
 </style>
 </head>
 <body>
@@ -606,12 +608,14 @@ function showModal({ title, text = '', fields = '', okText = 'Save', danger = fa
   $('modal-ok').textContent = okText;
   $('modal-ok').className = danger ? 'danger' : 'primary';
   $('modal-backdrop').classList.add('show');
+  document.body.classList.add('overlay-open');
   const first = $('modal-fields').querySelector('input, select');
   if (first) setTimeout(() => first.focus(), 30);
   return new Promise((resolve) => { modalResolve = resolve; });
 }
 function closeModal(value) {
   $('modal-backdrop').classList.remove('show');
+  document.body.classList.remove('overlay-open');
   if (modalResolve) modalResolve(value);
   modalResolve = null;
 }
@@ -646,15 +650,19 @@ $('sidebar-toggle').addEventListener('click', () => {
 try { applySidebar(localStorage.getItem('sidebarHidden') === '1'); } catch {}
 
 // Options menu: Hit limit / Rename / Logout / Remove
+function setOptionsMenu(open) {
+  $('options-menu').classList.toggle('show', open);
+  document.body.classList.toggle('overlay-open', open);
+}
 $('options').addEventListener('click', (event) => {
   event.stopPropagation();
-  $('options-menu').classList.toggle('show');
+  setOptionsMenu(!$('options-menu').classList.contains('show'));
 });
 document.addEventListener('click', (event) => {
-  if (!$('options-wrap').contains(event.target)) $('options-menu').classList.remove('show');
+  if (!$('options-wrap').contains(event.target)) setOptionsMenu(false);
 });
 for (const id of ['hit-limit', 'move-section', 'rename', 'logout', 'remove']) {
-  $(id).addEventListener('click', () => $('options-menu').classList.remove('show'));
+  $(id).addEventListener('click', () => setOptionsMenu(false));
 }
 
 // Editable URL box per tab: paste any link (example worker invite),

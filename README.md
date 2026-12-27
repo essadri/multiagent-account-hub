@@ -40,7 +40,7 @@ profile per account.
 Download the `.deb` from Releases, then:
 
 ```bash
-sudo apt install ./multiagent-account-hub_1.5.1_amd64.deb
+sudo apt install ./multiagent-account-hub_1.5.2_amd64.deb
 ```
 
 Open **Account Hub** from your apps, like Chrome.
