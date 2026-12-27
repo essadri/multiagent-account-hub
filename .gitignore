@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.deb
+*.AppImage
+*.zip
+ui-components.html
+ui-components.png
+ui-preview.png
+app-preview.png
+section-manager-preview.png
+.DS_Store
+build/icon.png
+hidden-preview.png
+sections-example.png
+sidebar-example.png

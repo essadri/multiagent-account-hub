@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Multiagent Account Hub</title>
+<style>
+  :root{
+    --bg:#05070d; --panel:rgba(17,22,38,.82); --panel-2:rgba(24,31,54,.72);
+    --line:rgba(120,140,200,.16); --line-strong:rgba(130,160,255,.34);
+    --text:#f4f6ff; --muted:#98a2c3; --blue:#3b82f6; --violet:#8b5cf6;
+    --grad:linear-gradient(135deg,#2563eb,#7c3aed);
+    --glow:0 0 0 1px rgba(124,140,255,.35),0 10px 34px rgba(59,90,246,.28);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);height:100vh;overflow:hidden;
+    background:
+      radial-gradient(900px 520px at 12% -10%,rgba(59,130,246,.20),transparent 60%),
+      radial-gradient(820px 520px at 105% 0%,rgba(139,92,246,.18),transparent 60%),
+      radial-gradient(700px 500px at 55% 115%,rgba(37,99,235,.10),transparent 60%),
+      var(--bg)}
+  ::-webkit-scrollbar{width:9px;height:9px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#2b3a63,#1c2747);border-radius:99px;border:2px solid transparent;background-clip:content-box}
+  ::-webkit-scrollbar-thumb:hover{background:#3d5291;border:2px solid transparent;background-clip:content-box}
+  button{font-family:inherit;transition:all .18s ease}
+  button:active{transform:translateY(1px) scale(.99)}
+  #app{display:grid;grid-template-columns:308px 1fr;height:100vh}
+  aside{background:linear-gradient(180deg,rgba(20,26,46,.92),rgba(10,13,24,.94));backdrop-filter:blur(18px);
+    border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;box-shadow:24px 0 60px rgba(0,0,0,.35)}
+  .brand{padding:22px 20px 12px}
+  .brand h1{font-size:22px;margin:0 0 5px;letter-spacing:-.02em;font-weight:800;
+    background:linear-gradient(92deg,#fff 20%,#93c5fd 55%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+  .label{padding:14px 18px 9px;color:#7f8bb3;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+  #sections{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;padding:0 14px}
+  .section{display:flex;align-items:center;gap:7px;text-align:left;color:#dbe4ff;cursor:pointer;font-size:13px;font-weight:600;
+    background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+    border:1px solid var(--line);border-radius:14px;padding:9px 8px;min-width:0;overflow:hidden;white-space:nowrap;font-size:12.5px}
+  .section:hover{transform:translateY(-1px);border-color:var(--line-strong);background:linear-gradient(160deg,rgba(120,150,255,.14),rgba(139,92,246,.07))}
+  .section.active{color:#fff;border-color:rgba(147,170,255,.65);box-shadow:var(--glow);
+    background:linear-gradient(135deg,rgba(37,99,235,.42),rgba(124,58,237,.34))}
+  .section .icon{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;font-weight:900;flex:none;color:#fff;
+    background:linear-gradient(135deg,#334155,#1e293b);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 14px rgba(0,0,0,.35)}
+  .section[data-section="TikTok"] .icon{background:linear-gradient(135deg,#111,#3f3f46);box-shadow:2px 2px 0 #fe2c55,-2px -2px 0 #25f4ee}
+  .section[data-section="Facebook"] .icon{background:linear-gradient(135deg,#1877f2,#0b4fb3)}
+  .section[data-section="Instagram"] .icon{background:linear-gradient(45deg,#f59e0b,#ec4899 55%,#8b5cf6)}
+  .section[data-section="YouTube"] .icon{background:linear-gradient(135deg,#ff3b30,#b91c1c)}
+  .section[data-section="Muse"] .icon{background:linear-gradient(135deg,#f59e0b,#ea580c)}
+  .section.limit-chip{grid-column:1 / -1}
+  .section.limit-chip .icon{background:linear-gradient(135deg,#b45309,#92400e)}
+  .section .count{flex:none;margin-left:auto;color:#c7d2fe;font-size:11.5px;font-weight:700;background:rgba(5,8,18,.55);
+    border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+  #manage-sections{margin:11px 14px 0;background:rgba(255,255,255,.035);border:1px solid var(--line);color:#c7d2fe;
+    border-radius:13px;padding:10px;cursor:pointer;font-size:13.5px;font-weight:650}
+  #manage-sections:hover{border-color:var(--line-strong);background:rgba(99,130,255,.10);transform:translateY(-1px)}
+  .accounts-head{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 9px}
+  .accounts-head h2{font-size:15.5px;margin:0;letter-spacing:-.01em}
+  .accounts-head span{color:var(--muted);font-size:12px;background:rgba(255,255,255,.045);border:1px solid var(--line);padding:3px 9px;border-radius:999px}
+  #search{margin:0 14px 11px;background:rgba(5,8,18,.62);color:var(--text);border:1px solid var(--line);
+    border-radius:13px;padding:11px 13px;font-size:14px;outline:none;width:calc(100% - 28px);transition:all .18s}
+  #search:focus{border-color:rgba(147,170,255,.7);box-shadow:0 0 0 4px rgba(99,130,255,.16)}
+  #accounts{overflow-y:auto;padding:2px 12px 12px;display:grid;gap:9px;align-content:start}
+  .account{text-align:left;width:100%;display:grid;grid-template-columns:42px 1fr auto;gap:11px;align-items:center;
+    padding:11px;color:var(--text);cursor:pointer;border-radius:16px;border:1px solid var(--line);
+    background:linear-gradient(160deg,rgba(255,255,255,.052),rgba(255,255,255,.016));
+    box-shadow:0 8px 22px rgba(0,0,0,.22)}
+  .account:hover{transform:translateY(-1.5px);border-color:var(--line-strong);
+    background:linear-gradient(160deg,rgba(120,150,255,.13),rgba(139,92,246,.06));box-shadow:0 14px 30px rgba(0,0,0,.32)}
+  .account.active{border-color:rgba(147,170,255,.75);box-shadow:var(--glow);
+    background:linear-gradient(135deg,rgba(37,99,235,.38),rgba(124,58,237,.30))}
+  .avatar{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-weight:900;color:#fff;
+    background:var(--grad);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px rgba(59,90,246,.35)}
+  .avatar.p-tiktok{background:linear-gradient(135deg,#27272a,#09090b);box-shadow:2px 2px 0 #fe2c55,-2px -2px 0 #25f4ee}
+  .avatar.p-facebook{background:linear-gradient(135deg,#1877f2,#0b4fb3)}
+  .avatar.p-instagram{background:linear-gradient(45deg,#f59e0b,#ec4899 55%,#8b5cf6)}
+  .avatar.p-youtube{background:linear-gradient(135deg,#ff3b30,#991b1b)}
+  .avatar.p-muse{background:linear-gradient(135deg,#f59e0b,#ea580c)}
+  .account .name{font-weight:720;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+  .account .email{color:var(--muted);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dot{width:9px;height:9px;border-radius:50%;background:#475069}
+  .dot.open{background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.16),0 0 12px rgba(34,197,94,.8)}
+  .account .limit{color:#fcd34d;font-size:12.5px;margin-top:4px;line-height:1.45}
+  #add{margin:2px 14px 15px;background:var(--grad);color:#fff;border:0;border-radius:14px;padding:12.5px;cursor:pointer;
+    font-weight:760;font-size:14px;box-shadow:0 12px 28px rgba(76,90,246,.38),inset 0 1px 0 rgba(255,255,255,.35)}
+  #add:hover{filter:brightness(1.12);transform:translateY(-1px)}
+  .side-note{margin-top:auto;padding:13px 18px;border-top:1px solid var(--line);color:#7f8bb3;font-size:12.5px;line-height:1.55;
+    background:rgba(5,8,18,.35)}
+  main{display:flex;flex-direction:column;min-width:0;min-height:0}
+  #tabbar{display:flex;align-items:flex-end;gap:7px;padding:10px 12px 0;overflow-x:auto;min-height:52px;
+    background:linear-gradient(180deg,rgba(16,21,38,.92),rgba(10,13,24,.88));border-bottom:1px solid var(--line)}
+  #tabbar:empty::after{content:"Open tabs appear here";color:#66739c;font-size:13px;padding:0 4px 14px}
+  .tab{display:flex;align-items:center;gap:8px;color:#aebadd;cursor:pointer;white-space:nowrap;font-size:13.5px;font-weight:600;
+    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));
+    border:1px solid var(--line);border-bottom:0;border-radius:13px 13px 0 0;padding:10px 11px 10px 13px;max-width:228px;
+    animation:tabIn .22s ease}
+  @keyframes tabIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .tab:hover{color:#fff;background:rgba(120,150,255,.10)}
+  .tab.active{color:#fff;border-color:rgba(147,170,255,.55);
+    background:linear-gradient(135deg,rgba(37,99,235,.46),rgba(124,58,237,.36));
+    box-shadow:0 -8px 26px rgba(76,90,246,.30),inset 0 1px 0 rgba(255,255,255,.28)}
+  .tab .ticon{width:21px;height:21px;border-radius:7px;display:grid;place-items:center;color:#fff;
+    background:var(--grad);font-size:11px;font-weight:900;flex:none}
+  .tab .tname{overflow:hidden;text-overflow:ellipsis}
+  .tab .close{border:0;background:transparent;color:#93a0c4;cursor:pointer;border-radius:7px;width:21px;height:21px;line-height:1;font-size:14px;flex:none}
+  .tab .close:hover{background:rgba(244,63,94,.28);color:#fff}
+  #toolbar{min-height:58px;display:flex;align-items:center;gap:8px;padding:10px 13px;flex-wrap:wrap;
+    background:rgba(13,17,30,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+  #toolbar button{background:rgba(255,255,255,.055);color:var(--text);border:1px solid var(--line);
+    border-radius:11px;padding:8px 12px;cursor:pointer;font-size:14px;font-weight:600}
+  #toolbar button:hover:not(:disabled){background:rgba(120,150,255,.14);border-color:var(--line-strong);transform:translateY(-1px)}
+  #toolbar button:disabled{opacity:.34;cursor:default}
+  #toolbar button.ghost{background:transparent}
+  #toolbar button.danger{background:linear-gradient(135deg,rgba(190,24,60,.55),rgba(127,29,29,.55));border-color:rgba(244,114,182,.25)}
+  #toolbar button.limit-btn{background:linear-gradient(135deg,rgba(217,119,6,.5),rgba(146,64,14,.5));color:#fde68a;border-color:rgba(251,191,36,.3)}
+  #current{font-weight:800;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+  #address{flex:1;min-width:90px;color:#aebadd;background:rgba(5,8,18,.66);border:1px solid var(--line);
+    border-radius:12px;padding:10px 13px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    box-shadow:inset 0 2px 10px rgba(0,0,0,.35)}
+  #stage{position:relative;flex:1;min-height:0;background:#04060b}
+  webview.view{position:absolute;inset:0;width:100%;height:100%;display:none}
+  webview.view.active{display:flex}
+  #welcome{position:absolute;inset:0;display:grid;place-items:center;padding:28px;
+    background:radial-gradient(760px 460px at 50% 32%,rgba(76,90,246,.20),transparent 65%)}
+  .welcome-card{max-width:640px;border-radius:24px;padding:34px;position:relative;
+    background:linear-gradient(165deg,rgba(28,36,64,.88),rgba(12,16,30,.92));
+    border:1px solid rgba(140,165,255,.28);box-shadow:0 30px 80px rgba(0,0,0,.5),var(--glow);
+    animation:tabIn .35s ease}
+  .welcome-card h2{margin:0 0 11px;font-size:31px;letter-spacing:-.025em;
+    background:linear-gradient(92deg,#fff,#93c5fd 60%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .welcome-card p,.welcome-card li{color:#c2cbf0;line-height:1.65}
+  .welcome-card ol{padding-left:22px}
+  .warn{background:rgba(120,72,10,.28);border:1px solid rgba(251,191,36,.35);color:#fde68a!important;border-radius:14px;padding:13px 15px}
+  #modal-backdrop{position:fixed;inset:0;background:rgba(2,4,10,.68);backdrop-filter:blur(9px);
+    display:none;place-items:center;z-index:20;padding:20px}
+  #modal-backdrop.show{display:grid}
+  .modal{width:min(470px,100%);max-height:92vh;overflow-y:auto;border-radius:22px;padding:24px;display:grid;gap:13px;
+    background:linear-gradient(165deg,rgba(30,39,68,.97),rgba(13,17,32,.98));
+    border:1px solid rgba(140,165,255,.32);box-shadow:0 34px 90px rgba(0,0,0,.6),var(--glow);animation:tabIn .24s ease}
+  .modal h2{margin:0;font-size:21px;letter-spacing:-.02em}
+  .modal p{margin:0;color:#aebadd;line-height:1.58}
+  .modal label{display:grid;gap:6px;color:#c2cbf0;font-size:13px;font-weight:600}
+  .modal input,.modal select{width:100%;background:rgba(5,8,18,.7);color:var(--text);border:1px solid var(--line);
+    border-radius:12px;padding:11px 12px;font-size:14px;outline:none;transition:all .18s}
+  .modal input:focus,.modal select:focus{border-color:rgba(147,170,255,.75);box-shadow:0 0 0 4px rgba(99,130,255,.16)}
+  .modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:5px}
+  .modal-actions button{border:1px solid var(--line);border-radius:12px;padding:10.5px 15px;cursor:pointer;
+    font-size:14px;font-weight:650;background:rgba(255,255,255,.055);color:var(--text)}
+  .modal-actions button.primary{background:var(--grad);color:#fff;border:0;box-shadow:0 10px 24px rgba(76,90,246,.4)}
+  .modal-actions button.primary:hover{filter:brightness(1.13)}
+  .modal-actions button.danger{background:linear-gradient(135deg,#be123c,#7f1d1d);color:#fff;border:0}
+  .modal-actions button.ghost{background:transparent}
+  .mgr-tools{display:flex;gap:8px}
+  .mgr-tools button{flex:1;background:rgba(120,150,255,.12);color:#dbe4ff;border:1px solid var(--line);
+    border-radius:11px;padding:9px;cursor:pointer;font-weight:700}
+  .mgr-tools button:hover{background:rgba(120,150,255,.22)}
+  .mgr-row{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;border-radius:15px;padding:10px;
+    background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.018));border:1px solid var(--line)}
+  .mgr-row .mgr-main{display:grid;gap:5px;min-width:0}
+  .mgr-row input[type=text]{padding:8px 10px;font-size:13.5px}
+  .mgr-row input[type=checkbox]{accent-color:#6366f1}
+  .mgr-row .mgr-url{color:#8490b8;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mgr-btns{display:flex;gap:5px}
+  .mgr-btns button{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line);
+    border-radius:9px;padding:7px 10px;cursor:pointer}
+  .mgr-btns button:hover{background:rgba(120,150,255,.18)}
+  .mgr-btns button.danger{background:rgba(190,24,60,.4)}
+  .mgr-add{display:grid;gap:9px;background:rgba(5,8,18,.45);border:1px dashed rgba(140,165,255,.4);
+    border-radius:15px;padding:14px}
+  #toast{position:fixed;right:20px;bottom:20px;z-index:30;color:#fff;border-radius:15px;padding:13px 16px;max-width:430px;
+    display:none;background:linear-gradient(135deg,rgba(37,54,110,.96),rgba(76,42,130,.96));
+    border:1px solid rgba(160,180,255,.45);box-shadow:0 22px 50px rgba(0,0,0,.5),var(--glow);animation:tabIn .25s ease}
+  #toast.show{display:block}
+  .hidden{display:none!important}
+
+  /* Editable URL box */
+  #address{flex:1;min-width:90px;color:#e5e7eb;background:rgba(5,8,18,.66);border:1px solid var(--line);
+    border-radius:12px;padding:10px 13px;font-size:13px;outline:none;font-family:inherit;
+    box-shadow:inset 0 2px 10px rgba(0,0,0,.35)}
+  #address:focus{border-color:rgba(147,170,255,.75);box-shadow:0 0 0 4px rgba(99,130,255,.16)}
+  #sections{grid-template-columns:minmax(0,1fr)}
+  .section{font-size:14px;padding:11px 12px}
+  /* Side arrow: hide/show sidebar from its edge */
+  #app{position:relative;transition:grid-template-columns .22s ease}
+  #app.sidebar-hidden{grid-template-columns:1fr}
+  #app.sidebar-hidden aside{display:none}
+  #sidebar-toggle{position:absolute;top:50%;left:308px;transform:translateY(-50%);z-index:15;
+    width:16px;height:46px;border-radius:0 8px 8px 0;border:1px solid rgba(147,170,255,.5);border-left:0;
+    background:rgba(37,99,235,.75);color:#fff;font-size:13px;font-weight:800;cursor:pointer;padding:0;
+    display:grid;place-items:center;box-shadow:2px 0 10px rgba(0,0,0,.35);transition:left .22s ease,background .15s,opacity .15s;opacity:.75}
+  #sidebar-toggle:hover{opacity:1}
+  #sidebar-toggle:hover{background:#2563eb}
+  #app.sidebar-hidden #sidebar-toggle{left:0}
+  /* Options menu */
+  #options-wrap{position:relative}
+  #options-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:25;min-width:190px;display:none;
+    background:#161b26;border:1px solid #2c3446;border-radius:14px;padding:7px;
+    box-shadow:0 22px 50px rgba(0,0,0,.55)}
+  #options-menu.show{display:grid;gap:4px}
+  #options-menu button{width:100%;text-align:left;background:transparent;border:0;color:#e5e7eb;
+    border-radius:10px;padding:10px 12px;cursor:pointer;font-size:14px;font-weight:600}
+  #options-menu button:hover:not(:disabled){background:#1e2431}
+  #options-menu button:disabled{opacity:.35;cursor:default}
+  #options-menu button.danger{color:#fca5a5}
+  #options-menu button.limit-btn{color:#fcd34d}
+
+  .section.drag-over{outline:2px dashed #3b82f6;outline-offset:-2px;background:#1e2a44}
+  .account.drag-over,.tab.drag-over{outline:2px dashed #3b82f6;outline-offset:-2px}
+  .account[draggable="true"],.section[draggable="true"],.tab[draggable="true"]{cursor:grab}
+  .dragging{opacity:.45}
+</style>
+</head>
+<body>
+<div id="app">
+  <button id="sidebar-toggle" title="Hide / show sidebar">&lt;</button>
+  <aside>
+    <div class="brand">
+      <h1>Account Hub</h1>
+      <p>Sections on top. Only the selected section's accounts below.</p>
+    </div>
+    <div class="label">Sections</div>
+    <div id="sections"></div>
+    <button id="manage-sections">⚙ Manage sections</button>
+    <div class="accounts-head"><h2 id="accounts-title">TikTok accounts</h2><span id="accounts-count"></span></div>
+    <input id="search" type="search" placeholder="Search accounts">
+    <div id="accounts"></div>
+    <button id="add">+ Add TikTok account</button>
+    <div class="side-note">Email is only a label you write.<br>No password saved in this app.<br>Ctrl+1 to Ctrl+0 switches open tabs.</div>
+  </aside>
+
+  <main>
+    <div id="tabbar"></div>
+    <div id="toolbar">
+      <button id="back" title="Back" disabled>←</button>
+      <button id="forward" title="Forward" disabled>→</button>
+      <button id="reload" title="Reload" disabled>↻</button>
+      <input id="address" type="text" placeholder="Choose an account, or paste a link here and press Enter" spellcheck="false" disabled>
+      <button id="zoom-out" title="Zoom out" disabled>−</button>
+      <button id="zoom-in" title="Zoom in" disabled>+</button>
+      <div id="options-wrap">
+        <button id="options" disabled>Options ▾</button>
+        <div id="options-menu">
+          <button id="hit-limit" class="limit-btn" disabled>Hit limit</button>
+          <button id="move-section" disabled>Move to section</button>
+          <button id="rename" disabled>Rename</button>
+          <button id="logout" disabled>Logout</button>
+          <button id="remove" class="danger" disabled>Remove</button>
+        </div>
+      </div>
+    </div>
+    <div id="stage">
+      <div id="welcome">
+        <div class="welcome-card">
+          <h2>All accounts, one app</h2>
+          <p>Pick a section, then click an account. Its page opens in a tab on top.</p>
+          <ol>
+            <li>Select <b>TikTok</b>, click <b>TikTok 1</b>, log in on TikTok's official page.</li>
+            <li>Click <b>TikTok 2</b> and log in with the second account.</li>
+            <li>Switch open accounts with the tabs on top, like Chrome.</li>
+          </ol>
+          <p class="warn">Honest limit: accounts are separate inside this app, but they still use the same PC and internet connection. This app does not hide accounts from platforms and does not automate likes, follows, or posting.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h2 id="modal-title"></h2>
+    <p id="modal-text"></p>
+    <div id="modal-fields" style="display:grid;gap:12px"></div>
+    <div class="modal-actions">
+      <button id="modal-cancel" class="ghost">Cancel</button>
+      <button id="modal-ok" class="primary">Save</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const BASE_SECTIONS = ['TikTok', 'Facebook', 'Instagram', 'YouTube', 'Muse'];
+const LIMIT_SECTION = 'Limit reached';
+let accounts = [];
+let sectionsData = [];
+let selectedSection = 'TikTok';
+let activeId = null; // account of the active tab
+let activeTabId = null;
+let openTabs = []; // { tabId, accountId, copy } - same account can open many tabs
+const views = new Map(); // tabId -> { el, zoom, accountId }
+let tabCounter = 0;
+const $ = (id) => document.getElementById(id);
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+function byId(id) { return accounts.find((a) => a.id === id) || null; }
+function sections() {
+  // Only sections the user chose to show, plus Limit reached (always shown,
+  // so resting accounts are never lost).
+  const visible = sectionsData.filter((x) => x.visible).map((x) => x.name);
+  return [...visible, LIMIT_SECTION];
+}
+function sectionUrl(name) {
+  return sectionsData.find((x) => x.name === name)?.url || '';
+}
+function isResting(account) {
+  return Boolean(account?.limitUntil) && new Date(account.limitUntil).getTime() > Date.now();
+}
+function sectionOf(account) {
+  return isResting(account) ? LIMIT_SECTION : account.platform;
+}
+function sectionAccounts(name) {
+  if (name === LIMIT_SECTION) {
+    return accounts.filter(isResting)
+      .sort((a, b) => new Date(a.limitUntil) - new Date(b.limitUntil));
+  }
+  return accounts.filter((a) => a.platform === name && !isResting(a));
+}
+function countdownText(account) {
+  const ms = new Date(account.limitUntil).getTime() - Date.now();
+  if (ms <= 0) return 'Returning now…';
+  const minutes = Math.floor(ms / 60000);
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  const mins = minutes % 60;
+  if (days > 0) return `Back in ${days}d ${hours}h`;
+  if (hours > 0) return `Back in ${hours}h ${mins}m`;
+  return `Back in ${mins}m`;
+}
+function returnDateText(account) {
+  return new Date(account.limitUntil).toLocaleString([], {
+    day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
+  });
+}
+function platformSlug(name) {
+  return String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+}
+function initials(account) {
+  const last = account.name.trim().split(/\s+/).pop();
+  return /^\d+$/.test(last) ? last : account.platform.slice(0, 1).toUpperCase();
+}
+function toast(message) {
+  const el = $('toast');
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => el.classList.remove('show'), 4200);
+}
+
+function render() {
+  // Sections
+  $('sections').innerHTML = sections().map((name) => `
+    <button class="section ${name === LIMIT_SECTION ? 'limit-chip' : ''} ${name === selectedSection ? 'active' : ''}" data-section="${escapeHtml(name)}" ${name === LIMIT_SECTION ? '' : 'draggable="true"'}>
+      <span class="icon">${name === LIMIT_SECTION ? '◷' : escapeHtml(name[0])}</span>${escapeHtml(name)}
+      <span class="count">${sectionAccounts(name).length}</span>
+    </button>`).join('');
+  document.querySelectorAll('.section').forEach((button) => {
+    button.addEventListener('click', () => {
+      selectedSection = button.dataset.section; // only the list changes
+      render();
+    });
+    button.addEventListener('dragstart', (event) => {
+      event.dataTransfer.setData('text/x-section', button.dataset.section);
+      button.classList.add('dragging');
+    });
+    button.addEventListener('dragend', () => button.classList.remove('dragging'));
+    button.addEventListener('dragover', (event) => {
+      if (button.dataset.section === LIMIT_SECTION) return;
+      event.preventDefault();
+      button.classList.add('drag-over');
+    });
+    button.addEventListener('dragleave', () => button.classList.remove('drag-over'));
+    button.addEventListener('drop', async (event) => {
+      event.preventDefault();
+      button.classList.remove('drag-over');
+      const accountId = event.dataTransfer.getData('text/x-account');
+      const draggedSection = event.dataTransfer.getData('text/x-section');
+      if (accountId) {
+        await moveAccountTo(accountId, button.dataset.section);
+      } else if (draggedSection && draggedSection !== button.dataset.section) {
+        const names = sectionsData.map((x) => x.name);
+        const from = names.indexOf(draggedSection);
+        const to = names.indexOf(button.dataset.section);
+        if (from < 0 || to < 0) return;
+        const [moved] = sectionsData.splice(from, 1);
+        sectionsData.splice(to, 0, moved);
+        try { sectionsData = await api.sectionsSave(sectionsData); } catch (e) { toast(String(e.message || e)); }
+        render();
+      }
+    });
+  });
+
+  // Accounts of the selected section only
+  const query = $('search').value.trim().toLowerCase();
+  const inSection = sectionAccounts(selectedSection);
+  const shown = inSection.filter((a) => !query
+    || a.name.toLowerCase().includes(query)
+    || (a.email || '').toLowerCase().includes(query)
+    || a.platform.toLowerCase().includes(query));
+  $('accounts-title').textContent = `${selectedSection} accounts`;
+  $('accounts-count').textContent = `${inSection.length} total`;
+  $('add').textContent = selectedSection === LIMIT_SECTION
+    ? 'Accounts return automatically'
+    : `+ Add ${selectedSection} account`;
+  $('add').disabled = selectedSection === LIMIT_SECTION;
+  $('add').style.opacity = selectedSection === LIMIT_SECTION ? '.45' : '1';
+  $('accounts').innerHTML = shown.length ? shown.map((a) => `
+    <button class="account ${a.id === activeId ? 'active' : ''}" data-id="${escapeHtml(a.id)}" draggable="true" title="Click: open another tab. Drag: move or reorder.">
+      <span class="avatar p-${platformSlug(a.platform)}">${escapeHtml(initials(a))}</span>
+      <span>
+        <span class="name">${escapeHtml(a.name)}</span>
+        <span class="email" style="display:block">${escapeHtml(a.email || 'No email label')}${selectedSection === LIMIT_SECTION ? ` · ${escapeHtml(a.platform)}` : ''}</span>
+        ${isResting(a) ? `<span class="limit" style="display:block">${escapeHtml(countdownText(a))}<br>Returns ${escapeHtml(returnDateText(a))}</span>` : ''}
+      </span>
+      <span class="dot ${openTabs.some((t) => t.accountId === a.id) ? 'open' : ''}"></span>
+    </button>`).join('')
+    : `<p style="color:#9aa4b5;padding:8px">${selectedSection === LIMIT_SECTION
+        ? 'No account hit its limit. Good.'
+        : 'No account here yet. Add one below.'}</p>`;
+  document.querySelectorAll('.account').forEach((button) => {
+    button.addEventListener('click', () => openAccount(button.dataset.id));
+    button.addEventListener('dragstart', (event) => {
+      event.dataTransfer.setData('text/x-account', button.dataset.id);
+      button.classList.add('dragging');
+    });
+    button.addEventListener('dragend', () => button.classList.remove('dragging'));
+    button.addEventListener('dragover', (event) => { event.preventDefault(); button.classList.add('drag-over'); });
+    button.addEventListener('dragleave', () => button.classList.remove('drag-over'));
+    button.addEventListener('drop', async (event) => {
+      event.preventDefault();
+      button.classList.remove('drag-over');
+      const draggedId = event.dataTransfer.getData('text/x-account');
+      if (!draggedId || draggedId === button.dataset.id) return;
+      const ids = accounts.map((a) => a.id);
+      const from = ids.indexOf(draggedId);
+      const to = ids.indexOf(button.dataset.id);
+      if (from < 0 || to < 0) return;
+      const [moved] = accounts.splice(from, 1);
+      accounts.splice(to, 0, moved);
+      try { accounts = await api.reorderAccounts(accounts.map((a) => a.id)); } catch (e) { toast(String(e.message || e)); }
+      render();
+    });
+  });
+
+  // Open tabs on top, like a browser
+  $('tabbar').innerHTML = openTabs.map((tab) => {
+    const a = byId(tab.accountId);
+    if (!a) return '';
+    const label = tab.copy > 1 ? `${a.name} (${tab.copy})` : a.name;
+    return `
+    <div class="tab ${tab.tabId === activeTabId ? 'active' : ''}" data-tab="${escapeHtml(tab.tabId)}" draggable="true" title="${escapeHtml(label)}">
+      <span class="ticon">${escapeHtml(a.platform[0])}</span>
+      <span class="tname">${escapeHtml(label)}</span>
+      <button class="close" data-close="${escapeHtml(tab.tabId)}" title="Close tab (stays logged in)">×</button>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.tab').forEach((tab) => {
+    tab.addEventListener('click', (event) => {
+      if (event.target.dataset.close) return;
+      activateTab(tab.dataset.tab);
+    });
+    tab.addEventListener('dragstart', (event) => {
+      event.dataTransfer.setData('text/x-tab', tab.dataset.tab);
+      tab.classList.add('dragging');
+    });
+    tab.addEventListener('dragend', () => tab.classList.remove('dragging'));
+    tab.addEventListener('dragover', (event) => { event.preventDefault(); tab.classList.add('drag-over'); });
+    tab.addEventListener('dragleave', () => tab.classList.remove('drag-over'));
+    tab.addEventListener('drop', (event) => {
+      event.preventDefault();
+      tab.classList.remove('drag-over');
+      const dragged = event.dataTransfer.getData('text/x-tab');
+      const from = openTabs.findIndex((t) => t.tabId === dragged);
+      const to = openTabs.findIndex((t) => t.tabId === tab.dataset.tab);
+      if (from < 0 || to < 0 || from === to) return;
+      const [moved] = openTabs.splice(from, 1);
+      openTabs.splice(to, 0, moved);
+      render();
+    });
+  });
+  document.querySelectorAll('[data-close]').forEach((button) => {
+    button.addEventListener('click', () => closeTab(button.dataset.close));
+  });
+
+  // Toolbar + stage
+  const active = byId(activeId);
+  const hasView = Boolean(active && activeTabId && views.has(activeTabId));
+  for (const id of ['back', 'forward', 'reload', 'address', 'zoom-out', 'zoom-in', 'options', 'hit-limit', 'move-section', 'rename', 'logout', 'remove']) {
+    $(id).disabled = !hasView;
+  }
+  $('hit-limit').textContent = active && isResting(active) ? 'Return now' : 'Hit limit';
+  if (!active && document.activeElement !== $('address')) $('address').value = '';
+  $('welcome').classList.toggle('hidden', Boolean(active));
+  for (const [tabId, view] of views) {
+    view.el.classList.toggle('active', tabId === activeTabId);
+  }
+}
+
+function createView(account, tabId) {
+  const el = document.createElement('webview');
+  el.className = 'view';
+  el.setAttribute('partition', `persist:acct-${account.id}`);
+  el.setAttribute('allowpopups', '');
+  el.setAttribute('src', account.url);
+  $('stage').appendChild(el);
+  const view = { el, zoom: 1, accountId: account.id };
+  views.set(tabId, view);
+  const syncAddress = () => {
+    if (activeTabId === tabId && document.activeElement !== $('address')) {
+      try { $('address').value = el.getURL() || account.url; }
+      catch { $('address').value = account.url; }
+    }
+  };
+  el.addEventListener('did-navigate', syncAddress);
+  el.addEventListener('did-navigate-in-page', syncAddress);
+  el.addEventListener('did-start-loading', () => {
+    if (activeTabId === tabId && document.activeElement !== $('address')) $('address').value = 'Loading…';
+  });
+  el.addEventListener('did-stop-loading', syncAddress);
+  el.addEventListener('did-fail-load', (event) => {
+    if (event.isMainFrame && event.errorCode !== -3) {
+      syncAddress();
+    }
+  });
+  return view;
+}
+
+function openAccount(id) {
+  // Every click opens another tab of the same account, same saved login.
+  const account = byId(id);
+  if (!account) return;
+  const copy = openTabs.filter((t) => t.accountId === id).length + 1;
+  const tabId = `tab-${++tabCounter}`;
+  createView(account, tabId);
+  openTabs.push({ tabId, accountId: id, copy });
+  activateTab(tabId);
+}
+
+function activateTab(tabId) {
+  const tab = openTabs.find((t) => t.tabId === tabId);
+  if (!tab) return;
+  const account = byId(tab.accountId);
+  if (!account) return;
+  activeTabId = tabId;
+  activeId = tab.accountId;
+  selectedSection = sectionOf(account);
+  render();
+  const view = views.get(tabId);
+  try { $('address').value = view.el.getURL() || account.url; }
+  catch { $('address').value = account.url; }
+}
+
+function closeTab(tabId) {
+  const view = views.get(tabId);
+  if (view) { view.el.remove(); views.delete(tabId); }
+  openTabs = openTabs.filter((t) => t.tabId !== tabId);
+  // Renumber copies of each account: Muse 1, Muse 1 (2), Muse 1 (3)
+  const counts = {};
+  for (const tab of openTabs) tab.copy = (counts[tab.accountId] = (counts[tab.accountId] || 0) + 1);
+  if (activeTabId === tabId) {
+    const next = openTabs[openTabs.length - 1];
+    activeTabId = next?.tabId || null;
+    activeId = next?.accountId || null;
+  }
+  render();
+  if (activeTabId) activateTab(activeTabId);
+}
+
+function closeAccountTabs(accountId) {
+  for (const tab of openTabs.filter((t) => t.accountId === accountId)) {
+    const view = views.get(tab.tabId);
+    if (view) { view.el.remove(); views.delete(tab.tabId); }
+  }
+  openTabs = openTabs.filter((t) => t.accountId !== accountId);
+  if (activeId === accountId) { activeTabId = null; activeId = null; }
+}
+
+async function moveAccountTo(accountId, section) {
+  const account = byId(accountId);
+  if (!account || !section || section === LIMIT_SECTION || account.platform === section) return;
+  try {
+    accounts = await api.move(accountId, section);
+    selectedSection = section;
+    render();
+    toast(`${account.name} moved to ${section}.`);
+  } catch (error) {
+    toast(String(error.message || error));
+    render();
+  }
+}
+
+function withActiveView(action) {
+  const view = activeTabId ? views.get(activeTabId) : null;
+  if (view) action(view.el, view);
+}
+
+// Modal helper (Electron has no window.prompt)
+let modalResolve = null;
+function showModal({ title, text = '', fields = '', okText = 'Save', danger = false }) {
+  $('modal-title').textContent = title;
+  $('modal-text').textContent = text;
+  $('modal-text').classList.toggle('hidden', !text);
+  $('modal-fields').innerHTML = fields;
+  $('modal-ok').textContent = okText;
+  $('modal-ok').className = danger ? 'danger' : 'primary';
+  $('modal-backdrop').classList.add('show');
+  const first = $('modal-fields').querySelector('input, select');
+  if (first) setTimeout(() => first.focus(), 30);
+  return new Promise((resolve) => { modalResolve = resolve; });
+}
+function closeModal(value) {
+  $('modal-backdrop').classList.remove('show');
+  if (modalResolve) modalResolve(value);
+  modalResolve = null;
+}
+$('modal-cancel').addEventListener('click', () => closeModal(null));
+$('modal-ok').addEventListener('click', () => closeModal(true));
+$('modal-backdrop').addEventListener('click', (event) => {
+  if (event.target === $('modal-backdrop')) closeModal(null);
+});
+
+// Toolbar
+$('back').addEventListener('click', () => withActiveView((el) => { if (el.canGoBack()) el.goBack(); }));
+$('forward').addEventListener('click', () => withActiveView((el) => { if (el.canGoForward()) el.goForward(); }));
+$('reload').addEventListener('click', () => withActiveView((el) => el.reload()));
+$('zoom-in').addEventListener('click', () => withActiveView((el, view) => {
+  view.zoom = Math.min(2, view.zoom + 0.1); el.setZoomFactor(view.zoom);
+}));
+$('zoom-out').addEventListener('click', () => withActiveView((el, view) => {
+  view.zoom = Math.max(0.5, view.zoom - 0.1); el.setZoomFactor(view.zoom);
+}));
+
+
+
+// Side arrow: hide/show sidebar, remember choice
+function applySidebar(hidden) {
+  $('app').classList.toggle('sidebar-hidden', hidden);
+  $('sidebar-toggle').innerHTML = hidden ? '&gt;' : '&lt;';
+  try { localStorage.setItem('sidebarHidden', hidden ? '1' : '0'); } catch {}
+}
+$('sidebar-toggle').addEventListener('click', () => {
+  applySidebar(!$('app').classList.contains('sidebar-hidden'));
+});
+try { applySidebar(localStorage.getItem('sidebarHidden') === '1'); } catch {}
+
+// Options menu: Hit limit / Rename / Logout / Remove
+$('options').addEventListener('click', (event) => {
+  event.stopPropagation();
+  $('options-menu').classList.toggle('show');
+});
+document.addEventListener('click', (event) => {
+  if (!$('options-wrap').contains(event.target)) $('options-menu').classList.remove('show');
+});
+for (const id of ['hit-limit', 'move-section', 'rename', 'logout', 'remove']) {
+  $(id).addEventListener('click', () => $('options-menu').classList.remove('show'));
+}
+
+// Editable URL box per tab: paste any link (example worker invite),
+// it opens inside this account tab with its saved login.
+$('address').addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter') return;
+  let url = $('address').value.trim();
+  if (!url) return;
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  try { new URL(url); } catch { toast('That link does not look right.'); return; }
+  withActiveView((el) => el.loadURL(url));
+  $('address').blur();
+});
+$('address').addEventListener('focus', () => $('address').select());
+
+$('hit-limit').addEventListener('click', async () => {
+  const account = byId(activeId);
+  if (!account) return;
+  if (isResting(account)) {
+    accounts = await api.clearLimit(account.id);
+    selectedSection = account.platform;
+    render();
+    toast(`${account.name} returned to ${account.platform} now.`);
+    return;
+  }
+  const ok = await showModal({
+    title: `${account.name} hit its limit?`,
+    text: 'It moves to the Limit reached section and counting starts now. '
+      + 'Login stays saved and the tab can still open. When the days finish, '
+      + `it returns to ${account.platform} automatically.`,
+    fields: `<label>Wait how many days?
+      <input id="field-days" type="number" value="8" min="1" max="365" step="1">
+    </label>`,
+    okText: 'Move to Limit reached',
+  });
+  if (!ok) return;
+  const days = Math.min(365, Math.max(1, Number($('field-days').value) || 8));
+  accounts = await api.setLimit(account.id, days);
+  selectedSection = LIMIT_SECTION;
+  render();
+  toast(`${account.name} resting. Back in ${days} day${days === 1 ? '' : 's'}.`);
+});
+
+
+$('move-section').addEventListener('click', async () => {
+  const account = byId(activeId);
+  if (!account) return;
+  const options = sectionsData.map((x) =>
+    `<option ${x.name === account.platform ? 'selected' : ''}>${escapeHtml(x.name)}</option>`).join('');
+  const ok = await showModal({
+    title: `Move ${account.name} to section`,
+    text: 'Login and page stay with the account. Example parking section: region not disponible.',
+    fields: `<label>Section<select id="field-move-section">${options}</select></label>`,
+    okText: 'Move',
+  });
+  if (!ok) return;
+  await moveAccountTo(account.id, $('field-move-section').value);
+});
+
+$('rename').addEventListener('click', async () => {
+  const account = byId(activeId);
+  if (!account) return;
+  const ok = await showModal({
+    title: 'Edit account',
+    fields: `
+      <label>Name<input id="field-name" value="${escapeHtml(account.name)}" maxlength="60"></label>
+      <label>Email label (only to remember, no password)
+        <input id="field-email" value="${escapeHtml(account.email || '')}" placeholder="email@gmail.com" maxlength="80">
+      </label>`,
+  });
+  if (!ok) return;
+  try {
+    accounts = await api.rename(account.id, $('field-name').value, $('field-email').value);
+  } catch (error) { toast(String(error.message || error)); return; }
+  render();
+});
+
+$('logout').addEventListener('click', async () => {
+  const account = byId(activeId);
+  if (!account) return;
+  const ok = await showModal({
+    title: `Logout ${account.name}?`,
+    text: 'This clears only this account\u2019s login on this PC. Other accounts stay logged in.',
+    okText: 'Logout',
+    danger: true,
+  });
+  if (!ok) return;
+  closeAccountTabs(account.id);
+  accounts = await api.logout(account.id);
+  openAccount(account.id);
+  toast(`${account.name} logged out on this PC.`);
+});
+
+$('remove').addEventListener('click', async () => {
+  const account = byId(activeId);
+  if (!account) return;
+  const ok = await showModal({
+    title: `Remove ${account.name}?`,
+    text: 'The account is removed from this hub and its login on this PC is cleared. The real platform account is not deleted.',
+    okText: 'Remove',
+    danger: true,
+  });
+  if (!ok) return;
+  closeAccountTabs(account.id);
+  accounts = await api.remove(account.id);
+  render();
+  toast(`${account.name} removed from the hub.`);
+});
+
+$('add').addEventListener('click', async () => {
+  const platformOptions = [...sectionsData.map((x) => x.name), 'Custom'].map((name) =>
+    `<option ${name === selectedSection ? 'selected' : ''}>${escapeHtml(name)}</option>`).join('');
+  const addPromise = showModal({
+    title: 'Add account',
+    text: 'Pick the section, name the account, then log in on the official page.',
+    fields: `
+      <label>Section<select id="field-platform">${platformOptions}</select></label>
+      <label>Name<input id="field-name" placeholder="Example: ${escapeHtml(selectedSection)} shop" maxlength="60"></label>
+      <label>Email label (only to remember, no password)
+        <input id="field-email" placeholder="email@gmail.com" maxlength="80">
+      </label>
+      <label id="website-wrap" class="hidden">Website for this account
+        <select id="field-website">
+          <option>Muse</option><option>TikTok</option><option>Facebook</option>
+          <option>Instagram</option><option>YouTube</option><option>Custom link</option>
+        </select>
+      </label>
+      <label id="custom-url-wrap" class="hidden">Website address
+        <input id="field-url" placeholder="https://example.com/login">
+      </label>`,
+    okText: 'Add and open',
+  });
+  syncAddFields();
+  const validateAdd = (event) => {
+    const platform = $('field-platform').value;
+    const email = $('field-email').value.trim().toLowerCase();
+    if (email && accounts.some((a) => a.platform === platform
+        && (a.email || '').trim().toLowerCase() === email)) {
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      toast(`Email already exists in ${platform} section.`);
+    }
+  };
+  $('modal-ok').addEventListener('click', validateAdd, true);
+  const ok = await addPromise;
+  $('modal-ok').removeEventListener('click', validateAdd, true);
+  if (!ok) return;
+  try {
+    const before = new Set(accounts.map((a) => a.id));
+    const chosenPlatform = $('field-platform').value;
+    const website = $('field-website')?.value;
+    let url = sectionUrl(chosenPlatform);
+    if (chosenPlatform === 'Custom' || !url) {
+      url = website === 'Custom link' || chosenPlatform === 'Custom'
+        ? $('field-url').value : sectionUrl(website);
+    }
+    accounts = await api.add({
+      platform: chosenPlatform,
+      name: $('field-name').value,
+      email: $('field-email').value,
+      url,
+    });
+    render();
+    const created = accounts.find((a) => !before.has(a.id));
+    if (created) openAccount(created.id);
+  } catch (error) {
+    toast(String(error.message || error));
+  }
+});
+function syncAddFields() {
+  const platform = $('field-platform')?.value;
+  if (!platform) return;
+  const needsWebsite = platform === 'Custom' || !sectionUrl(platform);
+  $('website-wrap')?.classList.toggle('hidden', !needsWebsite);
+  const customLink = platform === 'Custom' || $('field-website')?.value === 'Custom link';
+  $('custom-url-wrap')?.classList.toggle('hidden', !(needsWebsite && customLink));
+}
+document.addEventListener('change', (event) => {
+  if (event.target.id === 'field-platform' || event.target.id === 'field-website') syncAddFields();
+});
+
+
+// --- Section manager: show/hide, select all, add, rename, reorder, delete ---
+$('manage-sections').addEventListener('click', async () => {
+  let draft = sectionsData.map((x) => ({ ...x, _orig: x.name }));
+
+  const fieldsHtml = () => `
+    <div class="mgr-tools">
+      <button type="button" id="mgr-select-all">Select all</button>
+      <button type="button" id="mgr-deselect-all">Deselect all</button>
+    </div>
+    <div id="mgr-rows" style="display:grid;gap:8px"></div>
+    <div class="mgr-add">
+      <b>Add your own section</b>
+      <input id="mgr-new-name" type="text" placeholder="Name, example Gmail" maxlength="40">
+      <input id="mgr-new-url" type="text" placeholder="Link optional. Empty = parking section, example region not disponible">
+      <button type="button" id="mgr-add-btn" style="background:#2563eb;color:white;border:0;border-radius:9px;padding:9px;cursor:pointer;font-weight:650">+ Add section</button>
+    </div>
+    <p style="margin:0;color:#8b96a9;font-size:12.5px">Checked sections show on the left. Limit reached always shows. Example: uncheck everything except Facebook to see only Facebook.</p>`;
+
+  const modalPromise = showModal({
+    title: 'Manage sections',
+    text: 'You control the sections: show or hide, rename, reorder, delete, or add your own.',
+    fields: fieldsHtml(),
+    okText: 'Save sections',
+  });
+  document.querySelector('.modal').style.width = 'min(560px,100%)';
+
+  function renderRows() {
+    $('mgr-rows').innerHTML = draft.map((section, index) => {
+      const count = accounts.filter((a) => a.platform === section.name).length;
+      return `
+      <div class="mgr-row">
+        <input type="checkbox" data-mgr-visible="${index}" ${section.visible ? 'checked' : ''}
+          title="Show this section" style="width:19px;height:19px">
+        <div class="mgr-main">
+          <input type="text" data-mgr-name="${index}" value="${escapeHtml(section.name)}" maxlength="40">
+          ${section.builtin
+            ? `<span class="mgr-url">${escapeHtml(section.url)} · ${count} account${count === 1 ? '' : 's'}</span>`
+            : `<input type="text" data-mgr-url="${index}" value="${escapeHtml(section.url)}">
+               <span class="mgr-url">${count} account${count === 1 ? '' : 's'}</span>`}
+        </div>
+        <div class="mgr-btns">
+          <button type="button" data-mgr-up="${index}" title="Move up">↑</button>
+          <button type="button" data-mgr-down="${index}" title="Move down">↓</button>
+          ${section.builtin ? '' : `<button type="button" class="danger" data-mgr-delete="${index}" title="Delete section">×</button>`}
+        </div>
+      </div>`;
+    }).join('');
+
+    document.querySelectorAll('[data-mgr-visible]').forEach((box) => {
+      box.addEventListener('change', () => { draft[Number(box.dataset.mgrVisible)].visible = box.checked; });
+    });
+    document.querySelectorAll('[data-mgr-name]').forEach((input) => {
+      input.addEventListener('input', () => { draft[Number(input.dataset.mgrName)].name = input.value; });
+    });
+    document.querySelectorAll('[data-mgr-url]').forEach((input) => {
+      input.addEventListener('input', () => { draft[Number(input.dataset.mgrUrl)].url = input.value; });
+    });
+    document.querySelectorAll('[data-mgr-up]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const i = Number(button.dataset.mgrUp);
+        if (i > 0) { [draft[i - 1], draft[i]] = [draft[i], draft[i - 1]]; renderRows(); }
+      });
+    });
+    document.querySelectorAll('[data-mgr-down]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const i = Number(button.dataset.mgrDown);
+        if (i < draft.length - 1) { [draft[i + 1], draft[i]] = [draft[i], draft[i + 1]]; renderRows(); }
+      });
+    });
+    document.querySelectorAll('[data-mgr-delete]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const i = Number(button.dataset.mgrDelete);
+        const count = accounts.filter((a) => a.platform === draft[i].name).length;
+        if (count > 0) {
+          toast(`"${draft[i].name}" still has ${count} account(s). Remove them first, then delete the section.`);
+          return;
+        }
+        draft.splice(i, 1);
+        renderRows();
+      });
+    });
+  }
+  renderRows();
+
+  $('mgr-select-all').addEventListener('click', () => {
+    draft.forEach((x) => { x.visible = true; });
+    renderRows();
+  });
+  $('mgr-deselect-all').addEventListener('click', () => {
+    draft.forEach((x) => { x.visible = false; });
+    renderRows();
+  });
+  $('mgr-add-btn').addEventListener('click', () => {
+    const name = $('mgr-new-name').value.trim();
+    const url = $('mgr-new-url').value.trim();
+    if (!name) { toast('Give the section a name.'); return; }
+    if (url && !/^https?:\/\//i.test(url)) {
+      toast('Link must start with https://, or leave it empty for a parking section.');
+      return;
+    }
+    if (draft.some((x) => x.name.toLowerCase() === name.toLowerCase()) || name === LIMIT_SECTION) {
+      toast('A section with this name already exists.');
+      return;
+    }
+    draft.push({ name, url, visible: true, builtin: false, _orig: null });
+    $('mgr-new-name').value = '';
+    $('mgr-new-url').value = '';
+    renderRows();
+    toast(`Section "${name}" added. Save to keep it.`);
+  });
+
+  const validateSave = (event) => {
+    const names = draft.map((x) => x.name.trim().toLowerCase());
+    let problem = '';
+    if (!draft.some((x) => x.visible)) problem = 'Show at least one section. Check one, example Facebook.';
+    else if (names.some((name) => !name)) problem = 'Every section needs a name.';
+    else if (new Set(names).size !== names.length) problem = 'Two sections have the same name.';
+    else if (draft.some((x) => x.url.trim() && !/^https?:\/\//i.test(x.url.trim()))) problem = 'Section link must start with https://, or stay empty.';
+    if (problem) {
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      toast(problem);
+    }
+  };
+  $('modal-ok').addEventListener('click', validateSave, true);
+  const ok = await modalPromise;
+  $('modal-ok').removeEventListener('click', validateSave, true);
+  document.querySelector('.modal').style.width = '';
+  if (!ok) return;
+
+  try {
+    // Renames first, so accounts follow their section.
+    for (const section of draft) {
+      const newName = section.name.trim();
+      if (section._orig && newName && newName !== section._orig) {
+        const result = await api.sectionsRename(section._orig, newName);
+        sectionsData = result.sections;
+        accounts = result.accounts;
+        section._orig = newName;
+      }
+    }
+    sectionsData = await api.sectionsSave(draft);
+    if (!sections().includes(selectedSection)) selectedSection = sections()[0];
+    render();
+    toast('Sections saved.');
+  } catch (error) {
+    toast(String(error.message || error));
+    sectionsData = await api.sectionsList();
+    render();
+  }
+});
+
+$('search').addEventListener('input', render);
+document.addEventListener('keydown', (event) => {
+  if ((event.ctrlKey || event.metaKey) && /^[0-9]$/.test(event.key)) {
+    const index = event.key === '0' ? 9 : Number(event.key) - 1;
+    if (openTabs[index]) {
+      event.preventDefault();
+      activateTab(openTabs[index].tabId);
+    }
+  }
+});
+
+api.onDownload(({ state, filename }) => {
+  toast(state === 'completed'
+    ? `Downloaded ${filename} to your Downloads folder.`
+    : `Download ${state}: ${filename}`);
+});
+
+async function checkLimits() {
+  try {
+    sectionsData = await api.sectionsList();
+    if (!sections().includes(selectedSection)) {
+      selectedSection = sections()[0] || LIMIT_SECTION;
+    }
+    const result = await api.checkLimits();
+    accounts = result.accounts;
+    if (result.returned.length) {
+      toast(`${result.returned.join(', ')} is back. Limit finished.`);
+    }
+  } catch {
+    accounts = await api.list();
+  }
+  render();
+}
+(async () => {
+  await checkLimits();
+  setInterval(checkLimits, 60000); // countdown + automatic return
+})();
+</script>
+</body>
+</html>
