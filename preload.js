@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('api', {
   list: () => ipcRenderer.invoke('accounts:list'),
   add: (account) => ipcRenderer.invoke('accounts:add', account),
+  bulkAdd: (input) => ipcRenderer.invoke('accounts:bulk-add', input),
   rename: (id, name, email) => ipcRenderer.invoke('accounts:rename', id, name, email),
   move: (id, section) => ipcRenderer.invoke('accounts:move', id, section),
   reorderAccounts: (ids) => ipcRenderer.invoke('accounts:reorder', ids),

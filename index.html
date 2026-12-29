@@ -52,6 +52,9 @@
   #manage-sections{margin:11px 14px 0;background:rgba(255,255,255,.035);border:1px solid var(--line);color:#c7d2fe;
     border-radius:13px;padding:10px;cursor:pointer;font-size:13.5px;font-weight:650}
   #manage-sections:hover{border-color:var(--line-strong);background:rgba(99,130,255,.10);transform:translateY(-1px)}
+  #bulk-add{margin:8px 14px 0;background:rgba(255,255,255,.035);border:1px solid var(--line);color:#c7d2fe;
+    border-radius:13px;padding:10px;cursor:pointer;font-size:13.5px;font-weight:650}
+  #bulk-add:hover{border-color:var(--line-strong);background:rgba(99,130,255,.10);transform:translateY(-1px)}
   #extract-emails{margin:8px 14px 0;background:rgba(255,255,255,.035);border:1px solid var(--line);color:#c7d2fe;
     border-radius:13px;padding:10px;cursor:pointer;font-size:13.5px;font-weight:650}
   #extract-emails:hover{border-color:var(--line-strong);background:rgba(99,130,255,.10);transform:translateY(-1px)}
@@ -225,6 +228,7 @@
     <div id="sections"></div>
     <button id="manage-sections">⚙ Manage sections</button>
     <button id="extract-emails">✉ Extract emails</button>
+    <button id="bulk-add">＋ Bulk add emails</button>
     <div class="accounts-head"><h2 id="accounts-title">TikTok accounts</h2><span id="accounts-count"></span></div>
     <input id="search" type="search" placeholder="Search accounts">
     <div id="accounts"></div>
@@ -867,6 +871,54 @@ document.addEventListener('change', (event) => {
 });
 
 
+
+
+// --- Bulk add: paste email list, choose website + section, accounts created ---
+$('bulk-add').addEventListener('click', async () => {
+  const sectionOptions = sectionsData.map((x) =>
+    `<option ${x.name === selectedSection ? 'selected' : ''}>${escapeHtml(x.name)}</option>`).join('');
+  const ok = await showModal({
+    title: 'Bulk add emails',
+    text: 'Example: section not used + website Muse + paste emails. '
+      + 'Accounts are created there with continuing names (Muse 4, Muse 5...). '
+      + 'Login is manual: click each account and log in once. You move it manually after.',
+    fields: `
+      <label>Section<select id="bulk-section">${sectionOptions}</select></label>
+      <label>Website<select id="bulk-website">
+        <option>Muse</option><option>TikTok</option><option>Facebook</option>
+        <option>Instagram</option><option>YouTube</option><option>Custom link</option>
+      </select></label>
+      <label id="bulk-url-wrap" class="hidden">Website address
+        <input id="bulk-url" placeholder="https://example.com/login">
+      </label>
+      <label>Emails, one per line
+        <textarea id="bulk-emails" rows="8" style="width:100%;resize:vertical"
+          placeholder="email1@gmail.com&#10;email2@gmail.com&#10;email3@gmail.com"></textarea>
+      </label>`,
+    okText: 'Create accounts',
+  });
+  if (!ok) return;
+  const emails = $('bulk-emails').value.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+  if (!emails.length) { toast('Paste at least one email.'); return; }
+  try {
+    const result = await api.bulkAdd({
+      section: $('bulk-section').value,
+      website: $('bulk-website').value,
+      url: $('bulk-url').value,
+      emails,
+    });
+    accounts = result.accounts;
+    selectedSection = $('bulk-section').value;
+    render();
+    toast(`Created ${result.created} account${result.created === 1 ? '' : 's'}`
+      + (result.skipped ? `, skipped ${result.skipped} duplicate${result.skipped === 1 ? '' : 's'}.` : '.'));
+  } catch (error) { toast(String(error.message || error)); }
+});
+document.addEventListener('change', (event) => {
+  if (event.target.id === 'bulk-website') {
+    $('bulk-url-wrap')?.classList.toggle('hidden', event.target.value !== 'Custom link');
+  }
+});
 
 // --- Extract emails: filter by website and/or section, copy or download ---
 $('extract-emails').addEventListener('click', async () => {

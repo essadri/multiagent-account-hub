@@ -267,6 +267,51 @@ ipcMain.handle('accounts:add', (_event, input) => {
   return accounts;
 });
 
+
+ipcMain.handle('accounts:bulk-add', (_event, input) => {
+  const section = cleanName(input?.section, '');
+  if (!section || section === 'Limit reached') throw new Error('Choose a section first.');
+  const website = cleanName(input?.website, '');
+  const url = PLATFORMS[website] || validUrl(input?.url);
+  if (!url) throw new Error('Choose a website for these accounts.');
+  const base = PLATFORMS[website] ? website : websiteKey(url);
+  const lines = Array.isArray(input?.emails) ? input.emails : [];
+  // Continue numbering after the highest existing "Base N" in ALL sections
+  // (Muse section, region problem, Limit reached, parking...).
+  let next = 1;
+  const namePattern = new RegExp(`^${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} (\\d+)$`, 'i');
+  for (const a of accounts) {
+    const match = String(a.name || '').trim().match(namePattern);
+    if (match) next = Math.max(next, Number(match[1]) + 1);
+  }
+  const takenNames = new Set(accounts.map((a) => String(a.name || '').trim().toLowerCase()));
+  let created = 0;
+  let skipped = 0;
+  for (const line of lines) {
+    const email = cleanEmail(line);
+    if (!email) continue;
+    // Same email + same website anywhere = skip. Different website = allowed.
+    const duplicate = accounts.some((a) => websiteKey(a.url) === websiteKey(url)
+      && cleanEmail(a.email).toLowerCase() === email.toLowerCase());
+    if (duplicate) { skipped += 1; continue; }
+    while (takenNames.has(`${base} ${next}`.toLowerCase())) next += 1;
+    const name = `${base} ${next}`;
+    next += 1;
+    takenNames.add(name.toLowerCase());
+    accounts.push({
+      id: `${section.toLowerCase()}-${crypto.randomUUID()}`,
+      name,
+      platform: section,
+      url,
+      email,
+      limitUntil: null,
+    });
+    created += 1;
+  }
+  if (created) saveAccounts();
+  return { accounts, created, skipped };
+});
+
 ipcMain.handle('accounts:rename', (_event, id, name, email) => {
   const account = accounts.find((a) => a.id === id);
   if (account) {
