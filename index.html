@@ -25,8 +25,7 @@
   button{font-family:inherit;transition:all .18s ease}
   button:active{transform:translateY(1px) scale(.99)}
   #app{display:grid;grid-template-columns:308px 1fr;height:100vh}
-  aside{background:linear-gradient(180deg,rgba(20,26,46,.92),rgba(10,13,24,.94));backdrop-filter:blur(18px);
-    border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;box-shadow:24px 0 60px rgba(0,0,0,.35)}
+  aside{background:linear-gradient(180deg,#141b33,#10162a);border-right:1px solid rgba(148,163,255,.35);display:flex;flex-direction:column;min-height:0;box-shadow:8px 0 24px rgba(0,0,0,.35)}
   .brand{padding:22px 20px 12px}
   .brand h1{font-size:22px;margin:0 0 5px;letter-spacing:-.02em;font-weight:800;
     background:linear-gradient(92deg,#fff 20%,#93c5fd 55%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -53,6 +52,9 @@
   #manage-sections{margin:11px 14px 0;background:rgba(255,255,255,.035);border:1px solid var(--line);color:#c7d2fe;
     border-radius:13px;padding:10px;cursor:pointer;font-size:13.5px;font-weight:650}
   #manage-sections:hover{border-color:var(--line-strong);background:rgba(99,130,255,.10);transform:translateY(-1px)}
+  #extract-emails{margin:8px 14px 0;background:rgba(255,255,255,.035);border:1px solid var(--line);color:#c7d2fe;
+    border-radius:13px;padding:10px;cursor:pointer;font-size:13.5px;font-weight:650}
+  #extract-emails:hover{border-color:var(--line-strong);background:rgba(99,130,255,.10);transform:translateY(-1px)}
   .accounts-head{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 9px}
   .accounts-head h2{font-size:15.5px;margin:0;letter-spacing:-.01em}
   .accounts-head span{color:var(--muted);font-size:12px;background:rgba(255,255,255,.045);border:1px solid var(--line);padding:3px 9px;border-radius:999px}
@@ -85,9 +87,9 @@
   #add:hover{filter:brightness(1.12);transform:translateY(-1px)}
   .side-note{margin-top:auto;padding:13px 18px;border-top:1px solid var(--line);color:#7f8bb3;font-size:12.5px;line-height:1.55;
     background:rgba(5,8,18,.35)}
-  main{display:flex;flex-direction:column;min-width:0;min-height:0}
+  main{display:flex;flex-direction:column;min-width:0;min-height:0;background:#05070d}
   #tabbar{display:flex;align-items:flex-end;gap:7px;padding:10px 12px 0;overflow-x:auto;min-height:52px;
-    background:linear-gradient(180deg,rgba(16,21,38,.92),rgba(10,13,24,.88));border-bottom:1px solid var(--line)}
+    background:#070a14;border-bottom:1px solid var(--line)}
   #tabbar:empty::after{content:"Open tabs appear here";color:#66739c;font-size:13px;padding:0 4px 14px}
   .tab{display:flex;align-items:center;gap:8px;color:#aebadd;cursor:pointer;white-space:nowrap;font-size:13.5px;font-weight:600;
     background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));
@@ -104,7 +106,7 @@
   .tab .close{border:0;background:transparent;color:#93a0c4;cursor:pointer;border-radius:7px;width:21px;height:21px;line-height:1;font-size:14px;flex:none}
   .tab .close:hover{background:rgba(244,63,94,.28);color:#fff}
   #toolbar{position:relative;z-index:26;min-height:58px;display:flex;align-items:center;gap:8px;padding:10px 13px;flex-wrap:wrap;
-    background:rgba(13,17,30,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+    background:#090d18;border-bottom:1px solid var(--line)}
   #toolbar button{background:rgba(255,255,255,.055);color:var(--text);border:1px solid var(--line);
     border-radius:11px;padding:8px 12px;cursor:pointer;font-size:14px;font-weight:600}
   #toolbar button:hover:not(:disabled){background:rgba(120,150,255,.14);border-color:var(--line-strong);transform:translateY(-1px)}
@@ -139,9 +141,9 @@
   .modal h2{margin:0;font-size:21px;letter-spacing:-.02em}
   .modal p{margin:0;color:#aebadd;line-height:1.58}
   .modal label{display:grid;gap:6px;color:#c2cbf0;font-size:13px;font-weight:600}
-  .modal input,.modal select{width:100%;background:rgba(5,8,18,.7);color:var(--text);border:1px solid var(--line);
+  .modal input,.modal select,.modal textarea{width:100%;background:rgba(5,8,18,.7);color:var(--text);border:1px solid var(--line);
     border-radius:12px;padding:11px 12px;font-size:14px;outline:none;transition:all .18s}
-  .modal input:focus,.modal select:focus{border-color:rgba(147,170,255,.75);box-shadow:0 0 0 4px rgba(99,130,255,.16)}
+  .modal input:focus,.modal select:focus,.modal textarea:focus{border-color:rgba(147,170,255,.75);box-shadow:0 0 0 4px rgba(99,130,255,.16)}
   .modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:5px}
   .modal-actions button{border:1px solid var(--line);border-radius:12px;padding:10.5px 15px;cursor:pointer;
     font-size:14px;font-weight:650;background:rgba(255,255,255,.055);color:var(--text)}
@@ -184,9 +186,9 @@
   #app.sidebar-hidden{grid-template-columns:1fr}
   #app.sidebar-hidden aside{display:none}
   #sidebar-toggle{position:absolute;top:50%;left:308px;transform:translateY(-50%);z-index:15;
-    width:16px;height:46px;border-radius:0 8px 8px 0;border:1px solid rgba(147,170,255,.5);border-left:0;
-    background:rgba(37,99,235,.75);color:#fff;font-size:13px;font-weight:800;cursor:pointer;padding:0;
-    display:grid;place-items:center;box-shadow:2px 0 10px rgba(0,0,0,.35);transition:left .22s ease,background .15s,opacity .15s;opacity:.75}
+    width:11px;height:34px;border-radius:0 6px 6px 0;border:1px solid rgba(147,170,255,.5);border-left:0;
+    background:rgba(37,99,235,.65);color:#fff;font-size:10px;font-weight:800;cursor:pointer;padding:0;
+    display:grid;place-items:center;box-shadow:2px 0 10px rgba(0,0,0,.35);transition:left .22s ease,background .15s,opacity .15s;opacity:.65}
   #sidebar-toggle:hover{opacity:1}
   #sidebar-toggle:hover{background:#2563eb}
   #app.sidebar-hidden #sidebar-toggle{left:0}
@@ -222,6 +224,7 @@
     <div class="label">Sections</div>
     <div id="sections"></div>
     <button id="manage-sections">⚙ Manage sections</button>
+    <button id="extract-emails">✉ Extract emails</button>
     <div class="accounts-head"><h2 id="accounts-title">TikTok accounts</h2><span id="accounts-count"></span></div>
     <input id="search" type="search" placeholder="Search accounts">
     <div id="accounts"></div>
@@ -306,6 +309,17 @@ function sections() {
 }
 function sectionUrl(name) {
   return sectionsData.find((x) => x.name === name)?.url || '';
+}
+function websiteKey(url) {
+  try {
+    const host = new URL(String(url || '')).hostname.toLowerCase().replace(/^www\./, '');
+    const known = {
+      'tiktok.com': 'TikTok', 'instagram.com': 'Instagram', 'youtube.com': 'YouTube',
+      'youtu.be': 'YouTube', 'facebook.com': 'Facebook', 'x.com': 'X',
+      'twitter.com': 'X', 'muse.ai': 'Muse',
+    };
+    return known[host] || host;
+  } catch { return ''; }
 }
 function isResting(account) {
   return Boolean(account?.limitUntil) && new Date(account.limitUntil).getTime() > Date.now();
@@ -799,11 +813,19 @@ $('add').addEventListener('click', async () => {
   const validateAdd = (event) => {
     const platform = $('field-platform').value;
     const email = $('field-email').value.trim().toLowerCase();
-    if (email && accounts.some((a) => a.platform === platform
-        && (a.email || '').trim().toLowerCase() === email)) {
+    const website = $('field-website')?.value;
+    let url = sectionUrl(platform);
+    if (platform === 'Custom' || !url) {
+      url = website === 'Custom link' || platform === 'Custom'
+        ? $('field-url').value : sectionUrl(website);
+    }
+    const site = websiteKey(url);
+    const clash = email && accounts.find((a) => websiteKey(a.url) === site
+      && (a.email || '').trim().toLowerCase() === email);
+    if (clash) {
       event.stopImmediatePropagation();
       event.preventDefault();
-      toast(`Email already exists in ${platform} section.`);
+      toast(`Email already exists in ${isResting(clash) ? LIMIT_SECTION : clash.platform} section.`);
     }
   };
   $('modal-ok').addEventListener('click', validateAdd, true);
@@ -844,6 +866,76 @@ document.addEventListener('change', (event) => {
   if (event.target.id === 'field-platform' || event.target.id === 'field-website') syncAddFields();
 });
 
+
+
+// --- Extract emails: filter by website and/or section, copy or download ---
+$('extract-emails').addEventListener('click', async () => {
+  const websites = [...new Set(accounts.map((a) => websiteKey(a.url)).filter(Boolean))].sort();
+  const websiteOptions = ['All websites', ...websites]
+    .map((name) => `<option>${escapeHtml(name)}</option>`).join('');
+  const sectionOptions = ['All sections', ...sectionsData.map((x) => x.name), LIMIT_SECTION]
+    .map((name) => `<option>${escapeHtml(name)}</option>`).join('');
+  const modalPromise = showModal({
+    title: 'Extract emails',
+    text: 'Example: Website Muse + Section region problem gives only Muse emails in region problem. Emails only, one per line.',
+    fields: `
+      <label>Website<select id="extract-website">${websiteOptions}</select></label>
+      <label>Section<select id="extract-section">${sectionOptions}</select></label>
+      <label><span id="extract-count"></span>
+        <textarea id="extract-list" readonly rows="8" style="width:100%;resize:vertical"></textarea>
+      </label>
+      <div style="display:flex;gap:9px">
+        <button type="button" id="extract-copy" style="flex:1;background:#2563eb;color:white;border:0;border-radius:10px;padding:11px;cursor:pointer;font-weight:700">Copy emails</button>
+        <button type="button" id="extract-download" style="flex:1;background:rgba(255,255,255,.07);color:#e5e7eb;border:1px solid #2c3446;border-radius:10px;padding:11px;cursor:pointer;font-weight:700">Download .txt</button>
+      </div>`,
+    okText: 'Close',
+  });
+  const currentEmails = () => {
+    const website = $('extract-website').value;
+    const section = $('extract-section').value;
+    const seen = new Set();
+    const list = [];
+    for (const a of accounts) {
+      const email = (a.email || '').trim();
+      if (!email || seen.has(email.toLowerCase())) continue;
+      if (website !== 'All websites' && websiteKey(a.url) !== website) continue;
+      if (section === LIMIT_SECTION && !isResting(a)) continue;
+      if (section !== 'All sections' && section !== LIMIT_SECTION
+          && (a.platform !== section || isResting(a))) continue;
+      seen.add(email.toLowerCase());
+      list.push(email);
+    }
+    return list;
+  };
+  const refresh = () => {
+    const list = currentEmails();
+    $('extract-list').value = list.join('\n');
+    $('extract-count').textContent = `${list.length} email${list.length === 1 ? '' : 's'}`;
+  };
+  $('extract-website').addEventListener('change', refresh);
+  $('extract-section').addEventListener('change', refresh);
+  $('extract-copy').addEventListener('click', async () => {
+    const list = currentEmails();
+    if (!list.length) { toast('No emails for this choice.'); return; }
+    try { await navigator.clipboard.writeText(list.join('\n')); }
+    catch { $('extract-list').select(); document.execCommand('copy'); }
+    toast(`${list.length} emails copied.`);
+  });
+  $('extract-download').addEventListener('click', () => {
+    const list = currentEmails();
+    if (!list.length) { toast('No emails for this choice.'); return; }
+    const slug = (v) => v.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const name = `emails-${slug($('extract-website').value)}-${slug($('extract-section').value)}.txt`;
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([list.join('\n') + '\n'], { type: 'text/plain' }));
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    toast(`Downloaded ${name}`);
+  });
+  refresh();
+  await modalPromise;
+});
 
 // --- Section manager: show/hide, select all, add, rename, reorder, delete ---
 $('manage-sections').addEventListener('click', async () => {

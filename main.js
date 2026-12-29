@@ -215,12 +215,32 @@ app.on('web-contents-created', (_event, contents) => {
   });
 });
 
-function assertEmailFree(platform, email, exceptId) {
+function websiteKey(url) {
+  try {
+    const host = new URL(String(url || '')).hostname.toLowerCase().replace(/^www\./, '');
+    const known = {
+      'tiktok.com': 'TikTok', 'instagram.com': 'Instagram', 'youtube.com': 'YouTube',
+      'youtu.be': 'YouTube', 'facebook.com': 'Facebook', 'x.com': 'X',
+      'twitter.com': 'X', 'muse.ai': 'Muse',
+    };
+    return known[host] || host;
+  } catch { return ''; }
+}
+
+// Same email + same website is blocked in ALL sections (Muse in a parking
+// section still blocks Muse in the Muse section). Same email on a different
+// website is allowed (YouTube + Muse).
+function assertEmailFree(url, email, exceptId) {
   const clean = cleanEmail(email).toLowerCase();
   if (!clean) return;
-  const clash = accounts.some((a) => a.id !== exceptId && a.platform === platform
+  const site = websiteKey(url);
+  const clash = accounts.find((a) => a.id !== exceptId && websiteKey(a.url) === site
     && cleanEmail(a.email).toLowerCase() === clean);
-  if (clash) throw new Error(`Email already exists in ${platform} section.`);
+  if (clash) {
+    const where = clash.limitUntil && new Date(clash.limitUntil).getTime() > Date.now()
+      ? 'Limit reached' : clash.platform;
+    throw new Error(`Email already exists in ${where} section.`);
+  }
 }
 
 ipcMain.handle('accounts:list', () => accounts);
@@ -233,7 +253,7 @@ ipcMain.handle('accounts:add', (_event, input) => {
   const platform = requested;
   const url = isPreset && !input?.url ? PLATFORMS[requested] : validUrl(input?.url) || PLATFORMS[requested];
   if (!url) throw new Error('Choose a website for this account.');
-  assertEmailFree(platform, input?.email, null);
+  assertEmailFree(url, input?.email, null);
   const account = {
     id: `${platform.toLowerCase()}-${crypto.randomUUID()}`,
     name: cleanName(input?.name, `${platform} account`),
@@ -250,7 +270,7 @@ ipcMain.handle('accounts:add', (_event, input) => {
 ipcMain.handle('accounts:rename', (_event, id, name, email) => {
   const account = accounts.find((a) => a.id === id);
   if (account) {
-    assertEmailFree(account.platform, email, id);
+    assertEmailFree(account.url, email, id);
     account.name = cleanName(name, account.name);
     account.email = cleanEmail(email);
     saveAccounts();
@@ -262,7 +282,6 @@ ipcMain.handle('accounts:move', (_event, id, section) => {
   const account = accounts.find((a) => a.id === id);
   const target = cleanName(section, '');
   if (!account || !target || target === 'Limit reached') return accounts;
-  assertEmailFree(target, account.email, id);
   account.platform = target; // page url + login session stay with the account
   account.limitUntil = null;
   account.limitStartedAt = null;
